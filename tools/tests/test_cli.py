@@ -26,6 +26,13 @@ class CLITests(unittest.TestCase):
     def cli(self, *args):
         return subprocess.run([sys.executable,str(CLI),'--config',str(self.config),*args],capture_output=True,text=True,timeout=10)
 
+    def test_read_only_modes_do_not_leave_empty_evidence_directories(self):
+        with patch.dict(os.environ, {"TMPDIR": str(self.root)}):
+            for operation in (("inspect",), ("doctor",), ("check", "unknown")):
+                result = self.cli(*operation)
+                self.assertEqual(result.returncode, 2 if operation[0] == "check" else 0, result.stderr)
+                self.assertEqual(list(self.root.glob("space8-harness-*")), [])
+
     def test_inspect_and_doctor_are_read_only(self):
         for op in ['inspect','doctor']:
             self.assertEqual(self.cli(op).returncode,0)

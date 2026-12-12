@@ -24,9 +24,12 @@ def main() -> int:
     direct.add_argument("action", choices=["import", "test", "capture"])
     direct.add_argument("args", nargs="*")
     args = parser.parse_args()
-    output = Path(tempfile.mkdtemp(prefix="space8-harness-"))
+    def evidence_dir():
+        return Path(tempfile.mkdtemp(prefix="space8-harness-"))
+
     try:
         if args.operation == "godot":
+            output = evidence_dir()
             records = [godot.check([args.action, *args.args], Path.cwd(), output,
                        timeout=float(os.environ.get("SUITE_TIMEOUT", "600")),
                        log_cap=int(os.environ.get("LOG_CAP_BYTES", "50000000")))]
@@ -49,6 +52,7 @@ def main() -> int:
             known = {c["id"] for c in data["checks"]}
             if set(args.ids) - known:
                 raise ValueError("unknown check ids: " + ", ".join(sorted(set(args.ids) - known)))
+            output = evidence_dir()
             records, required = [], []
             for check in data["checks"]:
                 if args.ids and check["id"] not in args.ids:
