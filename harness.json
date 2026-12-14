@@ -41,6 +41,18 @@
       "log_cap": 50000000
     },
     {
+      "id": "kit-godot",
+      "adapter": "command",
+      "argv": [
+        "python3",
+        "tools/kit/smoke.py"
+      ],
+      "cwd": ".",
+      "required": true,
+      "timeout": 900,
+      "log_cap": 50000000
+    },
+    {
       "id": "typescript",
       "adapter": "command",
       "argv": [

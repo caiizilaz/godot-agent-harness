@@ -35,6 +35,7 @@ Godot screenshot: `shots/CX-OVERHAUL.png` (not committed). Additional screenshot
 
 - No push, shared-branch merge, external preview or production deployment was performed.
 - Linux/macOS CI jobs are configured; no remote Actions run is claimed. Local verification was on macOS.
+  Update 2026-12-14: GitHub Actions later ran every job green on PR #4 and on its merge to `main` (2026-11-14).
 - Native Windows and Unity/Unreal adapters are not implemented or advertised. WSL is the documented Windows route.
 - The pilot validates runner correctness/overhead only. It uses a fake executable and cannot demonstrate agent token savings.
 - Input/output tokens and human effort are null, not zero. No cross-model paid benchmark was authorized or run.

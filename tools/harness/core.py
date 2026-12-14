@@ -70,7 +70,8 @@ def run(argv: list[str], cwd: Path, log: Path, *, timeout: float = 600,
                 # Kill even after the parent exits: background children belong to this run.
                 try:
                     os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
+                except (ProcessLookupError, PermissionError):
+                    # Group gone, or (macOS) only unreaped zombies left in it: nothing alive to kill.
                     pass
                 proc.wait()
                 code = proc.returncode

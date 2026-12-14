@@ -14,7 +14,7 @@ python3 tools/harness.py --config examples/typescript/harness.json check
 ```
 
 Python 3.11+, Git, pinned Godot (`tools/ci/godot-version.txt`), Node 22.18+ for the TypeScript example.
-macOS is checked locally. The upstream template has passed Linux CI; this overhaul still needs its own remote CI run.
+This version passed every GitHub Actions job (Godot suite on Linux, tooling on Linux and macOS) on 2026-11-14.
 Windows: use WSL; native Windows is not supported by the POSIX runner.
 
 | Use | Start here |
@@ -25,6 +25,7 @@ Windows: use WSL; native Windows is not supported by the POSIX runner.
 | Existing game | [Migration and rollback](docs/migration/th.md) |
 | Different engine/runtime | [Adapter contract](docs/architecture/adapter-contract.md) |
 | Something failed | [Troubleshooting](docs/troubleshooting/th.md) |
+| Same tools in several games | [Shared Godot kit](kit/godot/README.md) |
 
 Core bounds process lifetime/logs and preserves failure status. The Godot adapter checks imports,
 exact versions, test summaries and fresh captures. The generic adapter runs literal argv without a shell.

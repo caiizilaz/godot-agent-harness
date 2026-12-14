@@ -6,10 +6,9 @@
 
 ## Snapshot
 
-- Harness: `/Users/khongritjan-in/Downloads/godot-agent-harness` HEAD `0893df46e30af8b08c283d6ad53dd102929f77c4`
-- TKR: `/Users/khongritjan-in/Downloads/TKR` HEAD `6152b29435d5231c130901d04ef2a74ef1f99202`
-- HMP: `/Users/khongritjan-in/Downloads/HMP` HEAD `0dbfe9acaa749cb9c9c86758c040a017058924f6`
-- SPACE8 LABS: `/Users/khongritjan-in/Downloads/space8labs`; project inventory ระบุว่าไม่ใช่ Git repository
+- Harness: repo นี้ HEAD `0893df46e30af8b08c283d6ad53dd102929f77c4`
+- ตรวจตัวอย่างโปรเจกต์ส่วนตัวในเครื่อง โดยเก็บพาธและรหัส commit ไว้เป็นข้อมูลภายใน
+- มีตัวอย่างอีกหนึ่งโฟลเดอร์ที่ยังไม่มีประวัติ Git ณ วันที่ตรวจ
 - Working files อาจต่างจาก HEAD; หลักฐานนี้อ้างไฟล์ที่อ่านในเครื่อง ไม่ใช่ audit ประวัติ commit
 
 ## บทเรียนและสิ่งที่นำมาใช้

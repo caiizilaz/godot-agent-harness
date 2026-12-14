@@ -5,6 +5,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from harness.core import run
@@ -47,6 +48,13 @@ class CoreTests(unittest.TestCase):
         result = self.execute("import subprocess,sys; subprocess.Popen([sys.executable,'-c',"
                               "'import time; time.sleep(30)'])", timeout=0.15)
         self.assertEqual(result["reason"], "timeout")
+
+    def test_group_already_exited(self):
+        # macOS answers EPERM, not ESRCH, when every process in the group is an unreaped zombie.
+        with mock.patch("harness.core.os.killpg", side_effect=PermissionError(1, "Operation not permitted")):
+            result = self.execute("import os; os.write(1, b'x' * 4096)", log_cap=1024)
+        self.assertEqual(result["reason"], "log_limit")
+        self.assertIsNotNone(result["exit_code"])
 
     def test_argv_is_not_shell_code(self):
         arg = "space $(touch PWNED); `touch PWNED`"
