@@ -24,7 +24,8 @@ class CLITests(unittest.TestCase):
           argv=[sys.executable,'-c',"from pathlib import Path; Path('executed').touch()"],cwd='.',required=True,timeout=5,log_cap=10000)]}))
 
     def cli(self, *args):
-        return subprocess.run([sys.executable,str(CLI),'--config',str(self.config),*args],capture_output=True,text=True,timeout=10)
+        return subprocess.run([sys.executable,str(CLI),'--config',str(self.config),*args],capture_output=True,text=True,timeout=10,
+                              env={**os.environ,'TMPDIR':str(self.root)})
 
     def test_read_only_modes_do_not_leave_empty_evidence_directories(self):
         with patch.dict(os.environ, {"TMPDIR": str(self.root)}):
@@ -73,5 +74,8 @@ class CLITests(unittest.TestCase):
         data=json.loads(self.config.read_text());data['checks'][0]['adapter']='godot';data['checks'][0]['argv']=['capture']
         for required,expected in [(True,1),(False,0)]:
             data['checks'][0]['required']=required;self.config.write_text(json.dumps(data))
-            with patch.object(sys,'argv',[str(CLI),'--config',str(self.config),'check']), patch.object(module.godot,'check',return_value=record):
+            with patch.object(sys,'argv',[str(CLI),'--config',str(self.config),'check']), patch.object(module.godot,'check',return_value=record), \
+                 patch.object(tempfile,'tempdir',str(self.root)):
                 self.assertEqual(module.main(),expected)
+        # Evidence went to this test's folder, not the machine's temp folder (it piled up there).
+        self.assertEqual(len(list(self.root.glob('space8-harness-*'))),2)
