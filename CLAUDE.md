@@ -33,3 +33,12 @@ python3 tools/harness.py check
   in the same PR. `test_status_board` fails otherwise.
 - If CI cannot run (billing, outage), run `python3 tools/harness.py check` on the branch merged with `origin/main`
   and say so in the PR before merging.
+
+## Mandatory before every PR, including drafts and reverts
+
+Read `.github/QUALITY.md` before changing files. Use RED → GREEN → REFACTOR for behavior changes.
+Run the full checks, have a different reviewer inspect the final diff, fix every finding, retest and repeat review.
+Record the review with `node .github/pr-gate.mjs review <base> <review-file>`.
+Immediately before publishing, run `node .github/pr-gate.mjs check <base>` against the current target.
+Stop on missing evidence, any failure, open finding, stale revision or missing owner authorization.
+A pass never grants permission to push, open a PR, merge, migrate or deploy.
