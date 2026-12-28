@@ -14,8 +14,24 @@ def failed(record: dict, reason: str) -> dict:
     return record
 
 
+# Godot also prints "USER ERROR:" and "SHADER ERROR:". An indented line needs the colon: scripts print prose there.
+_ERROR = re.compile(r"SCRIPT ERROR|^ERROR\b|^[ \t]*(?:USER |SHADER )*ERROR:|Program crashed|CAPTURE_FAIL", re.M)
+_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")  # colours, and moves such as "clear the line"
+_CA_FRAME = re.compile(
+    r'^[ \t]*ERROR: Condition "ret != noErr" is true\. Returning: ""\r?\n'
+    r'[ \t]+at: get_system_ca_certificates \(platform/macos/os_macos\.mm:\d+\)\r?$', re.M
+)
+
+
 def errors(text: str) -> bool:
-    return bool(re.search(r"SCRIPT ERROR|^ERROR\b|Program crashed|CAPTURE_FAIL", text, re.M))
+    """Keep every raw failure and also detect errors obscured by terminal styling."""
+    return bool(_ERROR.search(text) or ("\x1b" in text and _ERROR.search(_CSI.sub("", text))))
+
+
+def _only_ca_diagnostic(text: str) -> bool:
+    """Give a narrow hint without changing the verdict, evidence, or result schema."""
+    remaining, matches = _CA_FRAME.subn("", _CSI.sub("", text))
+    return bool(matches and not errors(remaining))
 
 
 def check(argv: list[str], root: Path, artifacts: Path, *, timeout=600,
@@ -57,6 +73,9 @@ def check(argv: list[str], root: Path, artifacts: Path, *, timeout=600,
         if imported["reason"] in ("timeout", "log_limit", "interrupted"):
             return imported
     else:
+        if imported["reason"] == "import_errors" and not missing and _only_ca_diagnostic(text):
+            print("Last import reported macOS get_system_ca_certificates failure. "
+                  "Import remains blocked. Review the engine log.", file=sys.stderr)
         return imported
     if op == "import":
         return imported
