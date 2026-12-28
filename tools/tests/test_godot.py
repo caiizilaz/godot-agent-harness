@@ -106,6 +106,16 @@ sys.exit(int(os.environ.get('SUITE_EXIT','0')))
                 self.assertEqual(result["reason"], "script_errors")
                 self.assertEqual(result["exit_code"], 0)
 
+    def test_user_shader_and_cleared_line_errors_are_not_green(self):
+        for msg in ("USER ERROR: bad", "\x1b[31mSHADER ERROR:\x1b[0m bad", "\x1b[2KERROR: bad"):
+            with self.subTest(msg=msg):
+                result = self.run_case({"FAKE_SUMMARY": "1/1 passed\n" + msg})
+                self.assertEqual(result["reason"], "script_errors")
+
+    def test_indented_prose_about_errors_stays_green(self):
+        result = self.run_case({"FAKE_SUMMARY": "1/1 passed\n\tERROR handling test: ok"})
+        self.assertEqual(result["status"], "passed")
+
     def test_ca_hint_keeps_retries_error_and_exit_code(self):
         with patch("sys.stderr", new_callable=io.StringIO) as stderr:
             record = self.run_case({"IMPORT_OUTPUT": self.CA_ERROR, "IMPORT_TRIES": "3"})

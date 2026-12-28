@@ -14,8 +14,9 @@ def failed(record: dict, reason: str) -> dict:
     return record
 
 
-_ERROR = re.compile(r"SCRIPT ERROR|^[ \t]*ERROR\b|Program crashed|CAPTURE_FAIL", re.M)
-_SGR = re.compile(r"\x1b\[[0-9;:]*m")
+# Godot also prints "USER ERROR:" and "SHADER ERROR:". An indented line needs the colon: scripts print prose there.
+_ERROR = re.compile(r"SCRIPT ERROR|^ERROR\b|^[ \t]*(?:USER |SHADER )*ERROR:|Program crashed|CAPTURE_FAIL", re.M)
+_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")  # colours, and moves such as "clear the line"
 _CA_FRAME = re.compile(
     r'^[ \t]*ERROR: Condition "ret != noErr" is true\. Returning: ""\r?\n'
     r'[ \t]+at: get_system_ca_certificates \(platform/macos/os_macos\.mm:\d+\)\r?$', re.M
@@ -24,12 +25,12 @@ _CA_FRAME = re.compile(
 
 def errors(text: str) -> bool:
     """Keep every raw failure and also detect errors obscured by terminal styling."""
-    return bool(_ERROR.search(text) or ("\x1b" in text and _ERROR.search(_SGR.sub("", text))))
+    return bool(_ERROR.search(text) or ("\x1b" in text and _ERROR.search(_CSI.sub("", text))))
 
 
 def _only_ca_diagnostic(text: str) -> bool:
     """Give a narrow hint without changing the verdict, evidence, or result schema."""
-    remaining, matches = _CA_FRAME.subn("", _SGR.sub("", text))
+    remaining, matches = _CA_FRAME.subn("", _CSI.sub("", text))
     return bool(matches and not errors(remaining))
 
 
