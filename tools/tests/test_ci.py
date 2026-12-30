@@ -29,6 +29,14 @@ class WorkflowFiles(unittest.TestCase):
           for result in $RESULTS; do test "$result" = success; done
 """, gate)
 
+    def test_every_job_runs_its_command(self):
+        """merge-gate only reads that the other jobs passed."""
+        all_jobs = jobs((FOLDER / "tests.yml").read_text(encoding="utf-8"))
+        for name, command in {"shard": "tools/test.sh", "lint": 'GDLINT_VENV="$RUNNER_TEMP/gdlint" tools/lint.sh',
+                              "tooling": "python3 tools/harness.py check tooling typescript docs"}.items():
+            self.assertRegex(all_jobs[name], r"(?m)^      (- |  )run: " + re.escape(command) + "$", name)
+            self.assertNotRegex(all_jobs[name], r"(?m)^      (- |  )if:", name)
+
     def test_every_job_has_a_time_limit(self):
         for file in sorted(FOLDER.iterdir()):
             for name, job in jobs(file.read_text(encoding="utf-8")).items():
