@@ -18,6 +18,7 @@ the portable-harness overhaul (PR #4, CX-OVERHAUL) and one maintenance fix (CARE
 
 ### Harness CLI (`tools/harness.py`)
 
+- Added: a failed check prints the last 40 lines of its log, so the reason is readable where the log file is not.
 - Added: `inspect`, `doctor` and `check [ids…]` driven by `harness.json` (schema version 1, unknown keys rejected).
   Each check names an adapter, a literal argv, a working directory, a timeout and a log cap.
   `check` writes `results.json` plus one log per check to a fresh temporary directory and exits non-zero

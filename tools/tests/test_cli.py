@@ -61,6 +61,16 @@ class CLITests(unittest.TestCase):
         self.config.write_text(json.dumps(data))
         self.assertEqual(self.cli('check').returncode,1)
 
+    def test_failed_check_shows_the_end_of_its_log(self):
+        """On a CI machine the log file is gone when somebody looks: the reason has to be in the output."""
+        data=json.loads(self.config.read_text());code="print('first line');print('x\\n'*200);print('AssertionError: 1 != 2');raise SystemExit(%d)"
+        data['checks'][0]['argv']=[sys.executable,'-c',code % 1];self.config.write_text(json.dumps(data))
+        shown=self.cli('check').stdout
+        self.assertTrue('AssertionError: 1 != 2' in shown,'the reason of the failure is not shown')
+        self.assertNotIn('first line',shown)
+        data['checks'][0]['argv']=[sys.executable,'-c',code % 0];self.config.write_text(json.dumps(data))
+        self.assertNotIn('AssertionError',self.cli('check').stdout,'a passed check stays short')
+
     def test_missing_required_tool_fails_doctor(self):
         data=json.loads(self.config.read_text());data['checks'][0]['argv']=['missing-space8-tool']
         self.config.write_text(json.dumps(data))
