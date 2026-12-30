@@ -4,10 +4,19 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # also runs the tooling checks on macOS
+
+permissions:
+  contents: read
+
+# A newer push ends the older run of a pull request. Every merge into main keeps its own run.
+concurrency:
+  group: tests-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  # The suite runs as 4 parallel shards (TEST_SHARD, see tests/run_tests.gd); `test` below
-  # is the single check that needs all of them.
+  # The suite runs as 4 parallel shards (TEST_SHARD, see tests/run_tests.gd); `merge-gate`
+  # below is the single check that needs all of them, and the one to require on main.
   shard:
     name: test (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
@@ -52,16 +61,17 @@ jobs:
       - name: Import and run tests
         run: tools/test.sh
 
-  test:
-    needs: shard
+  merge-gate:
+    needs: [shard, lint, tooling]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - run: |
-          if [ "${{ needs.shard.result }}" != "success" ]; then
-            echo "::error::a test shard did not pass (${{ needs.shard.result }})"
-            exit 1
-          fi
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do test "$result" = success; done
 
   lint:
     runs-on: ubuntu-latest
@@ -79,7 +89,7 @@ jobs:
   tooling:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
