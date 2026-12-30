@@ -66,6 +66,8 @@ def main() -> int:
             if record["tests"]:
                 print(f"{record['tests']['passed']}/{record['tests']['total']} passed")
             print(f"{record['status']}: {record['reason']}; log: {record['log']}")
+            if record["status"] == "failed" and Path(record["log"]).is_file():
+                print("\n".join(Path(record["log"]).read_text(errors="replace").splitlines()[-40:]))
         (output / "results.json").write_text(json.dumps(records, indent=2) + "\n")
         print(f"Evidence: {output / 'results.json'}")
         return int(any(r["status"] == "failed" or (needed and r["status"] != "passed")
